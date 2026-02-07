@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ValRequest </title>
+
+<link href="https://fonts.googleapis.com/css2?family=DynaPuff:wght@400..700&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box}
+
+body{
+    margin:0;
+    height:100vh;
+    font-family:'DynaPuff',cursive;
+    overflow:hidden;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background: linear-gradient(135deg,#ff9a9e,#fad0c4,#ffe1f0,#ffccd9);
+    background-size:400% 400%;
+    animation:gradientMove 20s ease infinite;
+}
+
+@keyframes gradientMove{
+    0%{background-position:0% 50%}
+    50%{background-position:100% 50%}
+    100%{background-position:0% 50%}
+}
+
+.page{
+    background:rgba(255,255,255,.95);
+    width:90%;
+    max-width:420px;
+    padding:30px;
+    border-radius:40px;
+    text-align:center;
+    box-shadow:0 20px 40px rgba(0,0,0,.2);
+    display:none;
+    position:relative;
+}
+
+.page.active{display:block}
+
+h1,p{color:#d63384}
+
+button{
+    padding:15px 30px;
+    border:none;
+    border-radius:50px;
+    font-family:'DynaPuff',cursive;
+    cursor:pointer;
+    transition:.3s;
+}
+
+button:hover{transform:scale(1.1)}
+
+#yes{
+    background:#ff4d6d;
+    color:#fff;
+    font-size:22px;
+}
+
+#no{
+    background:#fff;
+    border:2px solid #ffb6c1;
+    color:#d63384;
+}
+
+img{width:180px;border-radius:30px;margin-bottom:15px}
+
+/* SHAKE */
+@keyframes shake{
+    0%{transform:translate(0)}
+    25%{transform:translate(5px)}
+    50%{transform:translate(-5px)}
+    75%{transform:translate(5px)}
+    100%{transform:translate(0)}
+}
+
+/* ===== SCARY PAGE ===== */
+#scary{
+    background:#000;
+    color:#0f0;
+    font-family:monospace;
+    text-align:left;
+    box-shadow:0 0 60px red;
+    animation:glitchBg 0.15s infinite;
+}
+
+@keyframes glitchBg{
+    0%{background:#000}
+    50%{background:#020202}
+    100%{background:#000}
+}
+
+.glitch{
+    font-size:22px;
+    animation:glitchText 0.1s infinite;
+}
+
+@keyframes glitchText{
+    0%{text-shadow:2px 0 red}
+    50%{text-shadow:-2px 0 lime}
+    100%{text-shadow:2px 0 red}
+}
+
+.warning{
+    color:red;
+    font-size:18px;
+    animation:blink 0.8s infinite;
+}
+
+@keyframes blink{
+    0%,50%,100%{opacity:1}
+    25%,75%{opacity:0}
+}
+
+.scary-btn{
+    background:#111;
+    color:#0f0;
+    border:1px solid #0f0;
+    margin:10px;
+}
+
+.scary-btn:hover{
+    background:red;
+    color:white;
+}
+
+/* JUMPSCARE */
+#jumpscare{
+    position:fixed;
+    inset:0;
+    background:black;
+    display:none;
+    justify-content:center;
+    align-items:center;
+    z-index:999;
+}
+
+#jumpscare img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+</style>
+</head>
+<body>
+
+<!-- INTRO -->
+<div class="page active" id="intro">
+    <h1>Hey Marwa </h1>
+    <p>Ready? </p>
+    <button onclick="go('question')">Start</button>
+</div>
+
+<!-- QUESTION -->
+<div class="page" id="question">
+    <img id="cat" src="https://media.giphy.com/media/cLS1cfxvGOPVpf9g3y/giphy.gif">
+    <h1>Will you be my Valentine? </h1>
+    <button id="yes">Yes</button>
+    <button id="no">No</button>
+</div>
+
+<!-- YES -->
+<div class="page" id="yesPage">
+    <h1> caught you</h1>
+    <p>You knew it</p>
+    <button onclick="go('final')">Continue</button>
+</div>
+
+<!-- FINAL -->
+<div class="page" id="final">
+    <h1> Happy Valentine </h1>
+    <p>worth every click</p>
+    <button onclick="location.reload()">Replay</button>
+</div>
+
+<!-- SCARY PAGE -->
+<div class="page" id="scary">
+    <p class="glitch">ACCESSING DEVICE...</p>
+    <p class="warning"> SECURITY BREACH DETECTED </p>
+    <p>IP TRACE: ACTIVE</p>
+    <p>Camera: ENABLED</p>
+    <br>
+    <p class="glitch">Are you sure you wanna refuse?</p>
+    <button class="scary-btn" onclick="goBack()">Go back</button>
+    <button class="scary-btn" onclick="triggerJump()">Yes</button>
+</div>
+
+<!-- JUMPSCARE -->
+<div id="jumpscare">
+    <img src="https://i.imgur.com/8p0Z8ZL.jpg">
+</div>
+
+<audio id="alarm" src="https://www.soundjay.com/misc/sounds/fail-buzzer-01.mp3"></audio>
+
+<script>
+const pages=document.querySelectorAll('.page')
+function go(id){
+    pages.forEach(p=>p.classList.remove('active'))
+    document.getElementById(id).classList.add('active')
+}
+
+const noBtn=document.getElementById('no')
+let noCount=0
+
+noBtn.onclick=()=>{
+    noCount++
+    noBtn.style.animation='shake 0.3s'
+    setTimeout(()=>noBtn.style.animation='',300)
+    if(noCount>2){
+        go('scary')
+        document.getElementById('alarm').play()
+    }
+}
+
+document.getElementById('yes').onclick=()=>go('yesPage')
+
+function goBack(){
+    alert("sorry for getting emotional ")
+    go('question')
+}
+
+function triggerJump(){
+    const j=document.getElementById('jumpscare')
+    j.style.display='flex'
+    setTimeout(()=>location.reload(),1500)
+}
+</script>
+
+</body>
+</html>
